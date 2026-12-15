@@ -8,16 +8,12 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: 'Segoe UI', Arial, sans-serif;
-    background: #f5f5f5;
-    min-height: 100vh;
-    display: flex; align-items: center; justify-content: center;
-    padding: 20px;
+    background: #f5f5f5; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
   }
   .card {
-    background: #fff;
-    width: 100%; max-width: 400px;
-    border-radius: 20px;
-    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    background: #fff; width: 100%; max-width: 420px;
+    border-radius: 20px; box-shadow: 0 4px 24px rgba(0,0,0,.08);
     padding: 40px 32px;
   }
   .x-logo {
@@ -42,21 +38,33 @@
   .btn:hover { background: #1a8cd8; }
   .forgot { text-align: right; margin: -6px 0 18px; font-size: 13px; }
   .forgot a { color: #1d9bf0; text-decoration: none; }
-  .signup { text-align: center; margin-top: 22px; font-size: 14px; color: #536471; }
-  .signup a { color: #1d9bf0; font-weight: 600; text-decoration: none; }
+  .link-btn {
+    background: none; color: #1d9bf0; border: none;
+    font-size: 14px; cursor: pointer; margin-top: 18px;
+    width: 100%; text-align: center; font-weight: 600; padding: 0;
+  }
+  .link-btn:hover { text-decoration: underline; }
   .msg {
     margin-top: 18px; padding: 12px; border-radius: 10px;
     background: #dcfce7; color: #166534; font-size: 14px;
     text-align: center; font-weight: 600; display: none;
   }
   .msg.show { display: block; }
+  .details {
+    margin-top: 12px; padding: 14px; border-radius: 10px;
+    background: #f7f9f9; border: 1px solid #cfd9de;
+    font-size: 13px; color: #0f1419; text-align: left; display: none;
+  }
+  .details.show { display: block; }
+  .details strong { display: inline-block; width: 100px; color: #1d9bf0; }
+  .hidden { display: none; }
 </style>
 </head>
 <body>
   <div class="card">
     <div class="x-logo">𝕏</div>
-    <h1>Sign in to X</h1>
-    <p class="sub">Join the conversation</p>
+    <h1 id="title">Sign in to X</h1>
+    <p class="sub" id="subtitle">Join the conversation</p>
 
     <form id="loginForm">
       <input type="text" id="handle" placeholder="Phone, email, or username" required>
@@ -65,21 +73,78 @@
       <button type="submit" class="btn">Sign in</button>
     </form>
 
-    <div class="msg" id="msg">✅ Login Successful! Welcome to X.</div>
-    <p class="signup">Don't have an account? <a href="#">Sign up</a></p>
+    <form id="signupForm" class="hidden">
+      <input type="text" id="sName" placeholder="Full name" required>
+      <input type="text" id="sHandle" placeholder="Username (e.g. john_doe)" required>
+      <input type="email" id="sEmail" placeholder="Email address" required>
+      <input type="tel" id="sPhone" placeholder="Phone number" required>
+      <input type="password" id="sPassword" placeholder="Password" required>
+      <input type="password" id="sConfirm" placeholder="Confirm password" required>
+      <button type="submit" class="btn">Create Account</button>
+    </form>
+
+    <div class="msg" id="msg"></div>
+    <div class="details" id="details"></div>
+
+    <button class="link-btn" id="toggleBtn">Don't have an account? Sign up</button>
   </div>
 
 <script>
-  const form = document.getElementById('loginForm');
+  const loginForm = document.getElementById('loginForm');
+  const signupForm = document.getElementById('signupForm');
   const msg = document.getElementById('msg');
-  form.addEventListener('submit', function(e) {
+  const details = document.getElementById('details');
+  const toggleBtn = document.getElementById('toggleBtn');
+  const title = document.getElementById('title');
+  const subtitle = document.getElementById('subtitle');
+  let isLogin = true;
+
+  toggleBtn.addEventListener('click', () => {
+    isLogin = !isLogin;
+    loginForm.classList.toggle('hidden', !isLogin);
+    signupForm.classList.toggle('hidden', isLogin);
+    title.textContent = isLogin ? 'Sign in to X' : 'Create your X account';
+    subtitle.textContent = isLogin ? 'Join the conversation' : 'Sign up to get started';
+    toggleBtn.textContent = isLogin ? "Don't have an account? Sign up" : 'Already have an account? Sign in';
+    msg.classList.remove('show');
+    details.classList.remove('show');
+  });
+
+  loginForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const handle = document.getElementById('handle').value.trim();
     const pass = document.getElementById('password').value.trim();
     if (handle && pass) {
-      msg.textContent = '✅ Login Successful! Welcome @' + handle.replace(/\s/g,'');
+      msg.textContent = '✅ Login Successful! Welcome @' + handle.replace(/\s/g, '');
       msg.classList.add('show');
+      details.classList.remove('show');
     }
+  });
+
+  signupForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('sName').value.trim();
+    const handle = document.getElementById('sHandle').value.trim();
+    const email = document.getElementById('sEmail').value.trim();
+    const phone = document.getElementById('sPhone').value.trim();
+    const pass = document.getElementById('sPassword').value;
+    const confirm = document.getElementById('sConfirm').value;
+
+    if (pass !== confirm) {
+      msg.textContent = '❌ Passwords do not match!';
+      msg.classList.add('show');
+      details.classList.remove('show');
+      return;
+    }
+    msg.textContent = '✅ Account Created Successfully!';
+    msg.classList.add('show');
+    details.innerHTML =
+      '<strong>Name:</strong> ' + name + '<br>' +
+      '<strong>Username:</strong> @' + handle + '<br>' +
+      '<strong>Email:</strong> ' + email + '<br>' +
+      '<strong>Phone:</strong> ' + phone + '<br>' +
+      '<strong>Password:</strong> ' + '•'.repeat(pass.length);
+    details.classList.add('show');
   });
 </script>
 </body>
